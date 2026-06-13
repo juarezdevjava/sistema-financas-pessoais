@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:th="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layout}">
+<head>
+    <title>Categorias</title>
+</head>
+<body >    
+
+    <!-- Conteúdo principal -->
+    <section layout:fragment="content" 
+                x-data="{ openModal: false, 
+						openView: false, 
+						openEdit: false, 
+						openDelete: false, 
+						selectedCategoria: {nome:'', tipoCategoria:'', descricao:''} }"
+                x-init="openModal = ($el.dataset.openmodal === 'true')"
+                th:attr="data-openmodal=${openModal}"
+                x-transition>
+
+                <!-- x-init="openModal = ($el.dataset.openmodal === 'true')" -->
+
+        <main >
+            <!-- Botão Nova -->
+            <div class="flex justify-end mb-4"> <!-- w-[600px] lg:w-[850px] md:w-[600px] -->
+                <button @click="openModal = true"
+                    class="flex items-center px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700"
+                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Nova Categoria 
+                </button>
+            </div>
+
+            <!-- Tabela -->
+            <div class="w-[80%] mx-auto bg-white rounded shadow"> <!-- w-[600px] lg:w-[850px] md:w-[600px] -->
+                <table class="min-w-full text-sm text-left text-gray-700" th:if="${categorias.size() > 0}">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="w-[40%] px-4 py-2">Nome</th>
+                            <th class="px-4 py-2">Tipo</th>
+                            <th class="w-[50%] px-4 py-2">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="categoria : ${categorias}" class="border-b">
+                            <td class="px-4 py-2" th:text="${categoria.nome}"></td>
+                            <td class="px-4 py-2" th:text="${categoria.tipoCategoria}"></td>
+                            <td class="px-4 py-2 flex space-x-3">
+                                <!-- Visualizar -->
+                                <button type="button"
+                                    class="text-gray-600 hover:text-gray-800"
+                                    th:attr="data-nome=${categoria.nome}, 
+                                        data-tipo=${categoria.tipoCategoria}, 
+                                        data-descricao=${categoria.descricao}"
+                                    @click="openView = true; 
+                                        selectedCategoria = {nome: $el.dataset.nome, 
+                                        tipo: $el.dataset.tipo, 
+                                        descricao: $el.dataset.descricao}">
+                                    👁️ Visualizar
+                                </button>
+
+
+                                <!-- Editar (ícone lápis) 
+                                <a th:href="@{/categorias/editar/{id}(id=${categoria.id})}" 
+                                class="text-blue-600 hover:text-blue-800">
+                                    <svg xmlns="http://www.w3.org/2000/svg" 
+                                        class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                            d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2 2 0 112.828 2.828L11.828 13.828a2 2 0 01-1.414.586H9v-2.414z"/>
+                                    </svg>
+                                </a> -->
+                                <!-- Editar (ícone lápis) -->
+                                <button type="button"
+                                    class="text-blue-600 hover:text-blue-800"
+                                    th:attr="data-id=${categoria.id}, 
+                                        data-nome=${categoria.nome}, 
+                                        data-tipo=${categoria.tipoCategoria}, 
+                                        data-descricao=${categoria.descricao}"
+                                    @click="openEdit = true; 
+                                        selectedCategoria = {id: $el.dataset.id, 
+                                        nome: $el.dataset.nome, 
+                                        tipo: $el.dataset.tipo, 
+                                        descricao: $el.dataset.descricao}">
+                                    ✏️ Editar
+                                </button>
+
+                                <!-- Excluir (ícone lixeira) 
+                                <a th:href="@{/categorias/excluir/{id}(id=${categoria.id})}" 
+                                    class="text-red-600 hover:text-red-800"
+                                    th:attr="data-id=${categoria.id}, data-nome=${categoria.nome}"
+                                    @click="openDelete = true; selectedCategoria = {id: $el.dataset.id, nome: $el.dataset.nome}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" 
+                                        class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M10 3h4a1 1 0 011 1v1H9V4a1 1 0 011-1z"/>
+                                    </svg>
+                                </a> -->
+                                <!-- Excluir (ícone lixeira) -->
+                                <button type="button"
+                                        class="text-red-600 hover:text-red-800"
+                                        th:attr="data-id=${categoria.id}, 
+                                            data-nome=${categoria.nome}"
+                                        @click="openDelete = true; 
+                                            selectedCategoria = {id: $el.dataset.id, 
+                                            nome: $el.dataset.nome}">
+                                    <!-- Ícone lixeira -->
+                                    🗑️ Excluir
+                                </button>
+
+
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div th:if="${categorias.size() == 0}">
+                <p class="text-gray-500">Nenhuma categoria cadastrada.</p>
+            </div>
+
+            <!-- <div class="flex justify-center mt-4 space-x-2" th:if="${totalPages > 1}"> -->
+
+            <div class="flex justify-center items-center space-x-6 mt-4"> <!-- th:if="${totalPages > 1}"-->
+                <!-- Select de tamanho -->
+                <div> 
+                    <form th:action="@{/categorias}" method="get" class="flex items-center space-x-2">
+                        <label for="size" class="text-sm font-medium">Itens por página:</label>
+                        <select id="size" name="size" onchange="this.form.submit()"
+                                class="border rounded px-2 py-1 text-sm">
+                            <option th:value="6" th:selected="${size == 6}">6</option>
+                            <option th:value="10" th:selected="${size == 10}">10</option>
+                            <option th:value="16" th:selected="${size == 16}">16</option>
+                            <option th:value="20" th:selected="${size == 20}">20</option>
+                        </select>
+                        <!-- mantém a página atual -->
+                        <input type="hidden" name="page" th:value="${currentPage}">
+                    </form>
+                </div>
+
+                <!-- Paginação -->
+                <div class="flex space-x-2 justify-center items-center" >
+                    
+                    <a th:if="${!categoriaPage.first}"
+                    th:href="@{/categorias(page=${currentPage - 1}, size=${size})}"
+                    class="px-3 py-1 bg-gray-200 rounded">Anterior</a>
+
+                    <span th:each="p : ${pageNumbers}">
+                        <a th:href="@{/categorias(page=${p}, size=${size})}"
+                        th:text="${p + 1}"
+                        th:classappend="${p == currentPage} ? ' bg-blue-500 text-white' : ' bg-gray-200'"
+                        class="px-3 py-1 rounded"></a>
+                    </span>
+
+                    <a th:if="${!categoriaPage.last}"
+                    th:href="@{/categorias(page=${currentPage + 1}, size=${size})}"
+                    class="px-3 py-1 bg-gray-200 rounded">Próximo</a>
+                </div>  
+
+            </div>
+            
+            <!-- Contador -->
+            <div class="text-sm text-gray-600">
+                <span th:text="'Exibindo registros ' + ${startElement} + ' até ' + ${endElement} + ' de um total de ' + ${totalElements}"></span>
+            </div>
+    
+        </main>
+
+        <!-- Modal de visualização -->
+        <div x-show="openView" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                <h2 class="text-xl font-semibold mb-4">Detalhes da Categoria</h2>
+
+                <div class="space-y-2">
+                    <p><strong>Nome:</strong> <span x-text="selectedCategoria.nome"></span></p>
+                    <p><strong>Tipo:</strong> <span x-text="selectedCategoria.tipo"></span></p>
+                    <p><strong>Descrição:</strong> <span x-text="selectedCategoria.descricao"></span></p>
+                </div>
+                <!-- </div> -->
+
+                <div class="mt-6 flex justify-end space-x-2">
+                <button @click="openView = false"
+                        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                    Fechar
+                </button>
+                </div>
+            </div>
+        </div> 
+
+
+        <!-- Modal de edição -->
+        <div x-show="openEdit"
+            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50"
+            x-transition>
+            <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                <h2 class="text-lg font-semibold mb-4">Editar Categoria</h2>
+
+                <form th:action="@{/categorias/update}" method="post" th:object="${categoria}">
+                    <!-- Campo oculto para ID -->
+                    <input type="hidden" name="id" :value="selectedCategoria.id">
+
+                    <div class="mb-4">
+                        <label class="block mb-2 font-medium">Tipo Categoria</label>
+                        <div class="flex space-x-4">
+                            <label class="flex items-center">
+                                <input type="radio" 
+                                    name="tipoCategoria" 
+                                    value="DESPESA"
+                                    class="mr-2"
+                                    :checked="selectedCategoria.tipo === 'DESPESA'">
+                                Despesa
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" 
+                                    name="tipoCategoria" 
+                                    value="RECEITA"
+                                    class="mr-2"
+                                    :checked="selectedCategoria.tipo === 'RECEITA'">
+                                Receita
+                            </label>
+                            <!-- <p class="text-red-600 text-sm" th:errors="*{tipoCategoria}"></p> -->
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block mb-2 font-medium">Nome</label>
+                        <input type="text" 
+                            name="nome"
+                            class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+                            :value="selectedCategoria.nome">
+                        <!-- <p class="text-red-600 text-sm" th:errors="*{nome}"></p> -->
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block mb-2 font-medium">Descrição</label>
+                        <textarea name="descricao" rows="3"
+                                class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
+                                x-text="selectedCategoria.descricao"></textarea>
+                    </div>
+
+                    <div class="flex justify-end space-x-2">
+                        <button type="button"
+                                class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                                @click="openEdit = false">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                            Atualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- Modal de confirmação de exclusão -->
+        <div x-show="openDelete"
+            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50"
+            x-transition>
+            <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                <h2 class="text-lg font-semibold mb-4 text-red-600">Excluir Categoria</h2>
+                <p class="text-gray-700 mb-4">
+                    Tem certeza que deseja excluir a categoria 
+                    <span class="font-bold" x-text="selectedCategoria.nome"></span>?
+                </p>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button"
+                            class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                            @click="openDelete = false">
+                        Cancelar
+                    </button>
+                    <a :href="'/categorias/excluir/' + selectedCategoria.id"
+                    class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                        Excluir
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal cadastro categoria -->
+        <div x-show="openModal"
+            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50"
+            th:attr="data-openmodal=${openModal}">
+                <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                    <h2 class="text-lg font-semibold mb-4">Nova Categoria</h2>
+
+                    <form th:action="@{/categorias/save}" method="post" th:object="${categoria}">
+                        <!-- Campos -->
+                        <div class="mb-4">
+                            <label class="block mb-2 font-medium">Tipo Categoria</label>
+                            <label><input type="radio" th:field="*{tipoCategoria}" value="DESPESA"> Despesa</label>
+                            <label><input type="radio" th:field="*{tipoCategoria}" value="RECEITA"> Receita</label>
+                            <p class="text-red-600 text-sm" th:errors="*{tipoCategoria}"></p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block mb-2 font-medium">Nome</label>
+                            <input type="text" 
+                                th:field="*{nome}" 
+                                class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300">
+                                <!-- th:classappend="${#fields.hasErrors('nome')} ? ' border-red-500' : ' border-gray-300'"> -->
+                            <p class="text-red-600 text-sm" th:errors="*{nome}"></p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block mb-2 font-medium">Descrição</label>
+                            <textarea 
+                                name="descricao" 
+                                th:field="*{descricao}" 
+                                rows="3" 
+                                class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"></textarea>
+                        </div>
+
+                        <!-- Botões -->
+                        <div class="flex justify-end space-x-2">
+                            <button type="button" @click="openModal = false"
+                                    class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+                            <button type="submit"
+                                    class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Salvar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+    </section>
+
+</body>
+</html>

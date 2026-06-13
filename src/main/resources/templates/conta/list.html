@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:th="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layout}">
+<head>
+    <title>Contas</title>
+    <!-- Biblioteca Inputmask via jsDelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.8/dist/inputmask.min.js"></script>
+    <!-- Biblioteca Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+    <!-- CSS Local -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/custom.css}" />
+</head>
+<body >
+    <section layout:fragment="content"
+    x-data="{ openModal: false,
+            openView: false,
+            openEdit: false,
+            openDelete: false,
+            selectedConta: { id: '', nome: '', tipo: '', saldo: ''},
+                diaFechamento: '', diaVencimento: '',
+                tipoInvestimento: '', rendimentoMensal: '', rendimentoMensalFormatado: '', 
+            activeTab: 'cartao' }"
+    x-init="
+        openModal = ($el.dataset.openmodal === 'true');
+        activeTab = $el.dataset.activetab || 'cartao';
+    "
+    th:attr="data-openmodal=${openModal}, data-activetab=${activeTab}">
+
+    <main>
+        <!-- Botão Nova Conta -->
+        <div class="flex justify-end mb-4">
+            <button @click="openModal = true"
+                class="px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700">
+                Nova Conta
+            </button>
+        </div>
+
+        <!-- Tabela de Contas -->
+        <div class="w-[80%] mx-auto bg-white rounded shadow">
+            <table class="min-w-full text-sm text-left text-gray-700" th:if="${contas.size() > 0}">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <!-- <th class="px-4 py-2">Nome</th>
+                        <th class="px-4 py-2">Tipo</th>
+                        <th class="px-4 py-2">Saldo</th>
+                        <th class="px-4 py-2">Ações</th> -->
+                        <th>Nome</th>
+                        <th>Tipo</th>
+                        <th>Saldo</th>
+                        <!-- <th>Específicos</th> -->
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="conta : ${contas}" class="border-b">
+                        <!-- Comuns -->
+                        <td class="px-4 py-2" th:text="${conta.nome}"></td>
+                        <!-- Ternário aninhado -->
+                        <!-- <span th:text="${user.isAdmin} ? 'Administrator' : (${user.isPremium} ? 'Premium Member' : 'Standard User')"></span>  -->
+                        <td class="font-bold italic px-4 py-2" th:text="${conta.tipoConta} == 'CONTA_CORRENTE' ? 'CONTA CORRENTE' : (${conta.tipoConta} == 'INVESTIMENTO' ? 'INVESTIMENTO' : 'CARTÃO')"></td>
+                        <!-- <td class="px-4 py-2" th:text="${conta.saldo}"></td> -->
+                        <td class="px-4 py-2" th:text="${conta.saldoFormatado}"></td>
+
+                        <!-- Específicos -->
+                        <!-- <td> -->
+                            <!-- Investimento 
+                            <div th:if="${conta.tipoConta == 'INVESTIMENTO'}">
+                            Tipo: <span th:text="${conta.tipoInvestimento}"></span><br>
+                            Rendimento: <span th:text="${conta.rendimentoMensal}"></span>
+                            </div> -->
+
+                            <!-- Cartão 
+                            <div th:if="${conta.tipoConta == 'CARTAO'}">
+                            Fechamento: <span th:text="${conta.diaFechamento}"></span><br>
+                            Vencimento: <span th:text="${conta.diaVencimento}"></span>
+                            </div> -->
+
+                            <!-- Conta Corrente 
+                            <div th:if="${conta.tipoConta == 'CONTA_CORRENTE'}">
+                            Sem atributos extras
+                            </div> -->
+                        <!-- </td> -->
+
+                        <td class="px-4 py-2 flex space-x-3">
+            
+                            <!-- Botão Visualizar -->
+                            <button type="button"
+                                class="text-gray-600 hover:text-gray-800"
+                                th:attr="data-id=${conta.id},
+                                        data-nome=${conta.nome},
+                                        data-tipo=${conta.tipoConta},
+                                        data-saldo=${conta.saldo},
+                                        data-saldoFormatado=${conta.saldoFormatado},
+                                        data-diafechamento=${conta.diaFechamento},
+                                        data-diavencimento=${conta.diaVencimento},
+                                        data-tipoinvestimento=${conta.tipoInvestimento},
+                                        data-rendimentomensal=${conta.rendimentoMensal}"
+                                @click="openView = true;
+                                        selectedConta = {
+                                        id: $el.dataset.id,
+                                        nome: $el.dataset.nome,
+                                        tipo: $el.dataset.tipo,
+                                        saldo: $el.dataset.saldo,
+                                        saldoFormatado: $el.dataset.saldoformatado,
+                                        diaFechamento: $el.dataset.diafechamento,
+                                        diaVencimento: $el.dataset.diavencimento,
+                                        tipoInvestimento: $el.dataset.tipoinvestimento,
+                                        rendimentoMensal: $el.dataset.rendimentomensal
+                                        }">
+                                👁️ Visualizar
+                            </button>
+
+ 
+                            <!-- <button type="button"
+                                class="text-gray-600 hover:text-gray-800"
+                                th:attr="data-id=${conta.id},
+                                        data-nome=${conta.nome},
+                                        data-tipo=${conta.tipoConta},
+                                        data-saldo=${conta.saldo},
+                                        data-diaFechamento=${conta.diaFechamento},
+                                        data-diaVencimento=${conta.diaVencimento},
+                                        data-tipoInvestimento=${conta.tipoInvestimento},
+                                        data-rendimentoMensal=${conta.rendimentoMensal}"
+                                @click="openView = true;
+                                        selectedConta = {
+                                        id: $el.dataset.id,
+                                        nome: $el.dataset.nome,
+                                        tipo: $el.dataset.tipo,
+                                        saldo: $el.dataset.saldo,
+                                        diaFechamento: $el.dataset.diaFechamento,
+                                        diaVencimento: $el.dataset.diaVencimento,
+                                        tipoInvestimento: $el.dataset.tipoInvestimento,
+                                        rendimentoMensal: $el.dataset.rendimentoMensal
+                                        }">
+                                👁️ Visualizar
+                            </button> -->
+
+                            <!-- Botão Editar -->
+                            <button type="button"
+                                class="text-blue-600 hover:text-blue-800"
+                                th:attr="data-id=${conta.id},
+                                        data-nome=${conta.nome},
+                                        data-tipo=${conta.tipoConta},
+                                        data-saldo=${conta.saldo},
+                                        data-saldoFormatado=${conta.saldoFormatado},
+                                        data-diafechamento=${conta.diaFechamento},
+                                        data-diavencimento=${conta.diaVencimento},
+                                        data-tipoinvestimento=${conta.tipoInvestimento},
+                                        data-rendimentomensal=${conta.rendimentoMensal}"
+                                @click="openEdit = true;
+                                        selectedConta = {
+                                        id: $el.dataset.id,
+                                        nome: $el.dataset.nome,
+                                        tipo: $el.dataset.tipo,
+                                        saldo: $el.dataset.saldo,
+                                        saldoFormatado: $el.dataset.saldoformatado,
+                                        diaFechamento: $el.dataset.diafechamento,
+                                        diaVencimento: $el.dataset.diavencimento,
+                                        tipoInvestimento: $el.dataset.tipoinvestimento,
+                                        rendimentoMensal: $el.dataset.rendimentomensal
+                                        }">
+                                ✏️ Editar
+                            </button>
+
+
+                            <!-- Excluir -->
+                            <button type="button"
+                                class="text-red-600 hover:text-red-800"
+                                th:attr="data-id=${conta.id}, data-nome=${conta.nome}"
+                                @click="openDelete = true; selectedConta = {id: $el.dataset.id, nome: $el.dataset.nome}">
+                                🗑️ Excluir
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            <!-- </td> -->
+                <!-- </tr> -->
+            </table>
+        </div>
+
+        <div th:if="${contas.size() == 0}">
+            <p class="text-gray-500">Nenhuma conta cadastrada.</p>
+        </div>
+
+
+        <div class="flex justify-center items-center space-x-6 mt-4" > <!-- th:if="${totalPages > 1}"-->
+            <!-- Select de tamanho -->
+            <div> 
+                <form th:action="@{/contas}" method="get" class="flex items-center space-x-2">
+                    <label for="size" class="text-sm font-medium">Itens por página:</label>
+                    <select id="size" name="size" onchange="this.form.submit()"
+                            class="border rounded px-2 py-1 text-sm">
+                        <option th:value="6" th:selected="${size == 6}">6</option>
+                        <option th:value="10" th:selected="${size == 10}">10</option>
+                        <option th:value="16" th:selected="${size == 16}">16</option>
+                        <option th:value="20" th:selected="${size == 20}">20</option>
+                    </select>
+                    <!-- mantém a página atual -->
+                    <input type="hidden" name="page" th:value="${currentPage}">
+                </form>
+            </div>
+
+            <!-- Paginação -->
+            <div class="flex space-x-6 justify-center items-center" >  <!--th:if="${totalPages > 1}"-->
+                
+                <a th:if="${!contaPage.first}"
+                th:href="@{/contas(page=${currentPage - 1}, size=${size})}"
+                class="px-3 py-1 bg-gray-200 rounded">Anterior</a>
+
+                <span th:each="p : ${pageNumbers}">
+                    <a th:href="@{/contas(page=${p}, size=${size})}"
+                    th:text="${p + 1}"
+                    th:classappend="${p == currentPage} ? ' bg-blue-500 text-white' : ' bg-gray-200'"
+                    class="px-3 py-1 rounded"></a>
+                </span>
+
+                <a th:if="${!contaPage.last}"
+                th:href="@{/contas(page=${currentPage + 1}, size=${size})}"
+                class="px-3 py-1 bg-gray-200 rounded">Próximo</a>
+            </div>
+        </div>
+
+        <!-- Contador -->
+        <div class="text-sm text-gray-600 mt-2">
+            <span th:text="'Exibindo registros ' + ${startElement} + ' até ' +
+                        ${endElement} + ' de um total de ' + ${totalElements}"></span>
+        </div>
+    </main>
+
+    <!-- Modal de Cadastro de Conta -->
+    <div x-show="openModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="bg-white rounded-lg shadow-lg w-[600px] p-6">
+            <h2 class="text-lg font-semibold mb-4">Nova Conta</h2>
+
+            <!-- Mensagens de erro (acima dos forms, visível em qualquer tab) 
+            <div th:if="${error}" class="bg-red-100 text-red-700 p-2 rounded mb-4">
+                <span th:text="${error}"></span>
+            </div> -->
+
+            <!-- Tabs -->
+            <div class="flex border-b mb-4">
+                <button @click="activeTab = 'cartao'" 
+                    :class="activeTab === 'cartao' ? 'border-b-2 border-blue-600' : ''"
+                    class="px-4 py-2">Cartão de Crédito</button>
+                <button @click="activeTab = 'corrente'" 
+                    :class="activeTab === 'corrente' ? 'border-b-2 border-blue-600' : ''"
+                    class="px-4 py-2">Conta Corrente</button>
+                <button @click="activeTab = 'investimento'" 
+                    :class="activeTab === 'investimento' ? 'border-b-2 border-blue-600' : ''"
+                    class="px-4 py-2">Investimento</button>
+            </div>
+
+            <!-- <form th:action="@{/contas/saveCartao}" method="post" th:object="${cartao}"> -->
+                
+            <!-- Form Cartão --> 
+            <form th:action="@{/contas/saveCartao}" 
+                method="post" th:object="${cartao}" 
+                x-show="activeTab === 'cartao'">
+                
+                <!-- Mensagens de erro 
+                <div th:if="${cartaoError}" class="bg-red-100 text-red-700 p-2 rounded mb-2">
+                    <span th:text="${cartaoError}"></span>
+                </div> -->
+
+                <!-- Form Cartão -->
+                <input type="hidden" name="tipoConta" value="CARTAO">
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{nome}" 
+                        placeholder="Nome" 
+                        class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('nome')}" class="text-red-600 text-sm">
+                        <span th:errors="*{nome}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{saldo}" id="saldo"
+                        placeholder="Saldo" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('saldo')}" class="text-red-600 text-sm">
+                        <span th:errors="*{saldo}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="number" th:field="*{diaFechamento}" 
+                        placeholder="Dia Fechamento" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('diaFechamento')}" class="text-red-600 text-sm">
+                        <span th:errors="*{diaFechamento}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="number" th:field="*{diaVencimento}" 
+                    placeholder="Dia Vencimento" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('diaVencimento')}" class="text-red-600 text-sm">
+                        <span th:errors="*{diaVencimento}"></span>
+                    </div>
+                </div>
+                
+                
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            </form>
+
+            <!-- Form Conta Corrente -->
+            <form th:action="@{/contas/saveCorrente}" 
+                method="post" th:object="${contaCorrente}" 
+                x-show="activeTab === 'corrente'">
+                
+                <!-- Mensagens de erro 
+                <div th:if="${correnteError}" class="bg-red-100 text-red-700 p-2 rounded mb-2">
+                    <span th:text="${correnteError}"></span>
+                </div> -->
+                
+                <input type="hidden" name="tipoConta" value="CONTA_CORRENTE">
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{nome}" 
+                        placeholder="Nome" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('nome')}" class="text-red-600 text-sm">
+                        <span th:errors="*{nome}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{saldo}" id="saldo"
+                        placeholder="Saldo" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('saldo')}" class="text-red-600 text-sm">
+                        <span th:errors="*{saldo}"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            </form>
+
+            <!-- Form Investimento -->
+            <form th:action="@{/contas/saveInvestimento}" 
+                method="post" th:object="${investimento}" 
+                x-show="activeTab === 'investimento'">
+                
+                <!-- Mensagens de erro 
+                <div th:if="${investimentoError}" class="bg-red-100 text-red-700 p-2 rounded mb-2">
+                    <span th:text="${investimentoError}"></span>
+                </div> -->
+                
+                <input type="hidden" name="tipoConta" value="INVESTIMENTO">
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{nome}" 
+                        placeholder="Nome" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('nome')}" class="text-red-600 text-sm">
+                        <span th:errors="*{nome}"></span>
+                    </div>
+                </div>
+                
+                <div class="mb-2">
+                    <input type="text" th:field="*{saldo}" id="saldo"
+                        placeholder="Saldo" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('saldo')}" class="text-red-600 text-sm">
+                        <span th:errors="*{saldo}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{tipoInvestimento}" 
+                        placeholder="Tipo Investimento" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('tipoInvestimento')}" class="text-red-600 text-sm">
+                        <span th:errors="*{tipoInvestimento}"></span>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <input type="text" th:field="*{rendimentoMensal}" id="rendimentoMensal"
+                        placeholder="Rendimento Mensal (%)" class="w-full border rounded px-3 py-2 mb-2">
+
+                    <div th:if="${#fields.hasErrors('rendimentoMensal')}" class="text-red-600 text-sm">
+                        <span th:errors="*{rendimentoMensal}"></span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            </form>
+
+            <!-- Botão fechar -->
+            <div class="flex justify-end mt-4">
+                <button @click="openModal = false" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Visualizar -->
+    <div x-show="openView" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+    <div class="bg-white rounded-lg p-6 w-96">
+        <h2 class="text-xl font-bold mb-4">Detalhes da Conta</h2>
+
+        <p><strong>Nome:</strong> <span x-text="selectedConta.nome"></span></p>
+        <p><strong>Tipo:</strong> <span x-text="selectedConta.tipo"></span></p>
+        <p><strong>Saldo:</strong> <span x-text="selectedConta.saldoFormatado"></span></p>
+
+        <!-- Campos específicos para Cartão -->
+        <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'CARTAO'">
+        <div>
+            <p><strong>Dia Fechamento:</strong> <span x-text="selectedConta.diaFechamento"></span></p>
+            <p><strong>Dia Vencimento:</strong> <span x-text="selectedConta.diaVencimento"></span></p>
+        </div>
+        </template>
+
+        <!-- Campos específicos para Investimento -->
+        <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'INVESTIMENTO'">
+        <div>
+            <p><strong>Tipo Investimento:</strong> <span x-text="selectedConta.tipoInvestimento"></span></p>
+            <p><strong>Rendimento Mensal:</strong> <span x-text="selectedConta.rendimentoMensal"></span></p>
+        </div>
+        </template>
+
+        <!-- Conta Corrente não tem extras -->
+        <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'CONTA_CORRENTE'">
+        <div>
+            <p><strong>Observação:</strong> Sem atributos extras</p>
+        </div>
+        </template>
+
+        <div class="mt-4 text-right">
+        <button @click="openView = false" class="px-4 py-2 bg-gray-300 rounded">Fechar</button>
+        </div>
+    </div>
+    </div>
+
+
+    <!-- Modal Editar -->
+    <div x-show="openEdit" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+    <div class="bg-white rounded-lg p-6 w-96">
+        <h2 class="text-xl font-bold mb-4">Editar Conta</h2>
+        <form :action="'/contas/update'" method="post">
+            <input type="hidden" name="id" x-model="selectedConta.id">
+            <input type="hidden" name="tipoConta" x-model="selectedConta.tipo">
+
+
+            <!-- Nome -->
+            <div class="mb-2">
+                <label class="block">Nome</label>
+                <input type="text" name="nome" x-model="selectedConta.nome" class="w-full border rounded px-3 py-2">
+            </div>
+
+            <!-- Saldo -->
+            <div class="mb-2">
+                <label class="block">Saldo</label>
+                <input type="text" name="saldo" id="saldo"
+                    x-model="selectedConta.saldoFormatado" class="w-full border rounded px-3 py-2">
+            </div>
+
+            <!-- Campos específicos para Cartão -->
+            <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'CARTAO'">
+                <div>
+                <div class="mb-2">
+                    <label class="block">Dia Fechamento</label>
+                    <input type="number" name="diaFechamento" x-model="selectedConta.diaFechamento" class="w-full border rounded px-3 py-2">
+                </div>
+                <div class="mb-2">
+                    <label class="block">Dia Vencimento</label>
+                    <input type="number" name="diaVencimento" x-model="selectedConta.diaVencimento" class="w-full border rounded px-3 py-2">
+                </div>
+                </div>
+            </template>
+
+            <!-- Campos específicos para Investimento -->
+            <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'INVESTIMENTO'">
+                <div>
+                <div class="mb-2">
+                    <label class="block">Tipo Investimento</label>
+                    <input type="text" name="tipoInvestimento" x-model="selectedConta.tipoInvestimento" class="w-full border rounded px-3 py-2">
+                </div>
+                <div class="mb-2">
+                    <label class="block">Rendimento Mensal</label>
+                    <input type="number" step="0.01" name="rendimentoMensal" x-model="selectedConta.rendimentoMensal" class="w-full border rounded px-3 py-2">
+                </div>
+                </div>
+            </template>
+
+            <!-- Conta Corrente não tem extras -->
+            <template x-if="selectedConta.tipo && selectedConta.tipo.toUpperCase() === 'CONTA_CORRENTE'">
+                <div>
+                <p class="text-sm text-gray-600">Sem atributos extras</p>
+                </div>
+            </template>
+
+            <!-- Botões -->
+            <div class="mt-4 flex justify-end space-x-2">
+                <button type="button" @click="openEdit = false" class="px-4 py-2 bg-gray-300 rounded">Cancelar</button>
+                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+            </div>
+        </form>
+    </div>
+    </div>
+
+
+
+    <!-- Modal Excluir Conta -->
+    <div x-show="openDelete" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+    <div class="bg-white rounded-lg p-6 w-96">
+        <h2 class="text-xl font-bold mb-4">Excluir Conta</h2>
+        <p>
+        Tem certeza que deseja excluir a conta 
+        <strong x-text="selectedConta.nome"></strong>?
+        </p>
+
+        <form :action="'/contas/excluir/' + selectedConta.id" method="post">
+        <div class="mt-4 flex justify-end space-x-2">
+            <button type="button" @click="openDelete = false" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+            Cancelar
+            </button>
+            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded">
+            Excluir
+            </button>
+        </div>
+        </form>
+    </div>
+    </div>
+
+    <!-- (Aqui entra o modal com tabs que já criamos anteriormente) -->
+    </section>
+
+    <th:block layout:fragment="javascript-extra">
+        <script type="text/javascript">
+            document.addEventListener("DOMContentLoaded", function() {
+
+                // Máscara para valor em formato brasileiro
+                Inputmask({
+                    alias: "currency",
+                    radixPoint: ",",
+                    groupSeparator: ".",
+                    digits: 2,
+                    prefix: "R$ ",
+                    autoUnmask: true,
+                    digitsOptional: false,
+                    autoGroup: true,
+                    rightAlign: false,
+                    removeMaskOnSubmit: true  // envia o valor limpo para o backend
+                }).mask("#saldo");
+
+                // Máscara para valor em formato brasileiro
+                Inputmask({
+                    alias: "currency",
+                    radixPoint: ",",
+                    groupSeparator: ".",
+                    digits: 2,
+                    // prefix: "R$ ",
+                    autoUnmask: true,
+                    digitsOptional: false,
+                    autoGroup: true,
+                    rightAlign: false,
+                    removeMaskOnSubmit: true  // envia o valor limpo para o backend
+                }).mask("#rendimentoMensal");
+
+            });
+        </script>
+
+    </th:block>	
+
+</body>
+</html>

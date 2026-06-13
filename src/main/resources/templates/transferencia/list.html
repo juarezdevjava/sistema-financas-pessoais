@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      layout:decorate="~{layout/layout}">
+<head>
+  <title>Transferências</title>
+  <title>Contas</title>
+    <!-- Biblioteca Inputmask via jsDelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.8/dist/inputmask.min.js"></script>
+    <!-- Biblioteca Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+    <!-- CSS Local -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/custom.css}" />
+</head>
+<body>
+    <section layout:fragment="content" class="max-w-4xl mx-auto p-6 bg-white shadow-md rounded-lg mt-6">
+
+    <h1 class="text-2xl font-bold mb-6 text-indigo-600">Registrar Transferência</h1>
+
+    <!-- Formulário -->
+    <form th:action="@{/transferencias/salvar}" method="post"
+            class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 mb-6">
+
+        <!-- Data -->
+        <div>
+            <label for="data" class="block text-sm font-medium text-gray-700">Data</label>
+            <input type="text" id="data" name="data"
+                class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full" />
+        </div>
+
+        <!-- Valor -->
+        <div>
+            <label for="valor" class="block text-sm font-medium text-gray-700">Valor</label>
+            <input type="text" id="valor" name="valor"
+                class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full" />
+        </div>
+
+        <!-- Conta Origem -->
+        <div>
+            <label for="contaOrigemId" class="block text-sm font-medium text-gray-700">Conta Origem</label>
+            <select id="contaOrigemId" name="contaOrigemId"
+                    class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+                <option value="" disabled selected>Escolha uma Conta</option>
+                <option th:each="conta : ${contas}" th:value="${conta.id}" th:text="${conta.nome}"></option>
+            </select>
+        </div>
+
+        <!-- Conta Destino -->
+        <div>
+            <label for="contaDestinoId" class="block text-sm font-medium text-gray-700">Conta Destino</label>
+            <select id="contaDestinoId" name="contaDestinoId"
+                    class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+                <option value="" disabled selected>Escolha uma Conta</option>
+                <option th:each="conta : ${contas}" th:value="${conta.id}" th:text="${conta.nome}"></option>
+            </select>
+        </div>
+
+        <!-- Observação -->
+        <div class="md:col-span-2">
+        <label for="observacao" class="block text-sm font-medium text-gray-700">Observação</label>
+        <textarea id="observacao" name="observacao" rows="2"
+                    class="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"></textarea>
+        </div>
+
+        <!-- Botão -->
+        <div class="md:col-span-2 flex justify-end">
+            <button type="submit"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+                Transferir
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- Listagem -->
+    <h2 class="text-xl font-semibold mb-4 text-indigo-600">Transferências Registradas</h2>
+
+    <!-- Filtro -->
+    <form th:action="@{/transferencias/periodo}" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div>
+        <label for="dataInicio" class="block text-sm font-medium text-gray-700">Data Início</label>
+        <input type="text" id="dataInicio" name="dataInicio" th:value="${dataInicio}"
+                class="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 w-full">
+        </div>
+        <div>
+        <label for="dataFim" class="block text-sm font-medium text-gray-700">Data Fim</label>
+        <input type="text" id="dataFim" name="dataFim" th:value="${dataFim}"
+                class="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-indigo-500 w-full">
+        </div>
+        <div class="flex items-end justify-end">
+            <button type="submit"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">
+                Filtrar
+            </button>
+            
+            <a href="/transferencias"
+                class=" bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500 text-center ml-2">
+            Limpar
+            </a>
+        </div>
+    </form>
+
+    <!-- Tabela -->
+    <table th:if="${transferencias != null and !#lists.isEmpty(transferencias)}"
+            class="min-w-full border-collapse border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+        <thead class="bg-indigo-600 text-white">
+        <tr>
+            <th class="px-4 py-2 text-left">Data</th>
+            <th class="px-4 py-2 text-left">Valor</th>
+            <th class="px-4 py-2 text-left">Conta Origem</th>
+            <th class="px-4 py-2 text-left">Conta Destino</th>
+            <th class="px-4 py-2 text-left">Observação</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${transferencias}" class="odd:bg-white even:bg-gray-50">
+            <td class="px-4 py-2" th:text="${t.data}"></td>
+            <td class="px-4 py-2 font-semibold text-green-600" th:text="${t.valor}"></td>
+            <td class="px-4 py-2" th:text="${t.contaOrigem}"></td>
+            <td class="px-4 py-2" th:text="${t.contaDestino}"></td>
+            <td class="px-4 py-2" th:text="${t.observacao}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Mensagem quando não há transferências -->
+    <div th:if="${transferencias != null and #lists.isEmpty(transferencias)}"
+        class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">
+        Nenhuma transferência encontrada.
+    </div>
+
+    </section>
+    <th:block layout:fragment="javascript-extra">
+        <script type="text/javascript">
+            document.addEventListener("DOMContentLoaded", function() {
+                const dataInicio = flatpickr("#dataInicio", {
+                    dateFormat: "Y-m-d",   // formato ISO para backend
+                    altFormat: "d/m/Y",    // formato exibido ao usuário
+                    altInput: true,
+                    locale: "pt",
+                    onChange: function(selectedDates) {
+                    if (selectedDates.length > 0) {
+                        // Define o mínimo da dataFim como a dataInicio escolhida
+                        dataFim.set("minDate", selectedDates[0]);
+                    }
+                    }
+                });
+
+                const dataFim = flatpickr("#dataFim", {
+                    dateFormat: "Y-m-d",
+                    altFormat: "d/m/Y",
+                    altInput: true,
+                    locale: "pt",
+                    onChange: function(selectedDates) {
+                        if (selectedDates.length > 0) {
+                            // Define o máximo da dataInicio como a dataFim escolhida
+                            dataInicio.set("maxDate", selectedDates[0]);
+                        }
+                    }
+                });
+
+                // Configuração padrão para datas
+                const configData = {
+                    dateFormat: "Y-m-d",   // formato ISO para backend
+                    altFormat: "d/m/Y",    // formato exibido ao usuário
+                    allowInput: true,
+                    locale: "pt"
+                };
+
+                // Campos de data
+                flatpickr("#data", configData);
+                // flatpickr("#dataInicio", configData);
+                // flatpickr("#dataFim", configData);
+
+                // Máscara para valores monetários em formato brasileiro
+                Inputmask({
+                    alias: "currency",
+                    radixPoint: ",",
+                    groupSeparator: ".",
+                    digits: 2,
+                    prefix: "R$ ",
+                    autoUnmask: true,
+                    digitsOptional: false,
+                    autoGroup: true,
+                    rightAlign: false,
+                    removeMaskOnSubmit: true
+                }).mask("#valor");
+            });
+        </script>
+    </th:block>
+</body>
+</html>

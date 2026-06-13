@@ -1,0 +1,55 @@
+<div class="flex justify-center items-center space-x-6 mt-4">
+
+	<!-- Select de tamanho -->
+	<form th:action="@{/categorias}" method="get" class="flex items-center space-x-2">
+		<label for="size" class="text-sm font-medium">Itens por página:</label>
+		<select id="size" name="size" onchange="this.form.submit()"
+				class="border rounded px-2 py-1 text-sm">
+			<option th:value="4" th:selected="${size == 4}">4</option>
+			<option th:value="10" th:selected="${size == 10}">10</option>
+			<option th:value="20" th:selected="${size == 20}">20</option>
+			<option th:value="50" th:selected="${size == 50}">50</option>
+		</select>
+		<!-- mantém a página atual -->
+		<input type="hidden" name="page" th:value="${currentPage}">
+	</form>
+
+
+	<div class="flex justify-center mt-4 space-x-2" > <!-- th:if="${totalPages > 1}" -->
+		<!-- Paginação -->
+		<div class="flex space-x-2 justify-center items-center"> 
+			<!-- Botão anterior -->
+			<a th:if="${categoriaPage != null and !categoriaPage.first}"
+			th:href="@{/categorias(page=${currentPage - 1}, size=${categoriaPage.size})}"
+			class="px-3 py-1 bg-gray-200 rounded">Anterior</a>
+
+			<!-- Primeira página + ... -->
+			<span th:if="${pageNumbers != null and !pageNumbers.isEmpty() and pageNumbers[0] > 0}">
+				<a th:href="@{/categorias(page=0, size=${categoriaPage.size})}"
+				class="px-3 py-1 bg-gray-200 rounded">1</a>
+				<span>...</span>
+			</span>
+
+			<!-- Páginas centrais -->
+			<span th:each="p : ${pageNumbers}">
+				<a th:href="@{/categorias(page=${p}, size=${categoriaPage.size})}"
+				th:text="${p + 1}"
+				th:classappend="${p == currentPage} ? ' bg-blue-500 text-white' : ' bg-gray-200'"
+				class="px-3 py-1 rounded"></a>
+			</span>
+
+			<!-- Última página + ... -->
+			<span th:if="${pageNumbers != null and !pageNumbers.isEmpty() and (pageNumbers[pageNumbers.size()-1] < totalPages - 1)}">
+				<span>...</span>
+				<a th:href="@{/categorias(page=${totalPages - 1}, size=${categoriaPage.size})}"
+				th:text="${totalPages}"
+				class="px-3 py-1 bg-gray-200 rounded"></a>
+			</span>
+
+			<!-- Botão próximo -->
+			<a th:if="${categoriaPage != null and !categoriaPage.last}"
+			th:href="@{/categorias(page=${currentPage + 1}, size=${categoriaPage.size})}"
+			class="px-3 py-1 bg-gray-200 rounded">Próximo</a>
+		</div>
+	</div>
+</div>

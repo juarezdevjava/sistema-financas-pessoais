@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:th="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layout}">
+<head>
+    <title>Faturas</title>
+</head>
+<body >    
+
+    <!-- Conteúdo principal -->
+    <section layout:fragment="content" class="max-w-4xl mx-auto p-6 bg-white shadow-md rounded-lg mt-6">
+        <h2 class="text-2xl font-bold mb-6 text-indigo-600">Relatório de Faturas do Cartão</h2>
+
+        <!-- Formulário com select -->
+        <form th:action="@{/lancamentos/relatorioFaturas}" 
+            method="get" >
+
+            <div class="justify-center items-center grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"> <!-- <div class="flex flex-col justify-center items-center grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-4 mb-2"> -->
+                <!-- Seleção do Cartão -->
+                <div class="col-span-1"> 
+                    <label for="cartaoId" class="block font-medium text-gray-700">Selecione o Cartão:</label>
+                    <select id="cartaoId" name="cartaoId" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" disabled selected>-- escolha --</option>
+                        <option th:each="c : ${cartoes}" 
+                                th:value="${c.id}" 
+                                th:text="${c.nome}"></option>
+                    </select>
+                </div>
+
+                <!-- Filtro Ano -->
+                <div class="w-2/3">
+                    <label for="ano" class="block text-sm font-medium text-gray-700">Ano</label>
+                    <select id="ano" name="ano"
+                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" disabled selected>-- escolha --</option>
+                    </select>
+                </div>
+
+
+                <!-- <div>
+                    <label for="ano" class="block text-sm font-medium text-gray-700">Ano</label>
+                    <input type="number" id="ano" name="ano" min="2000" max="2100"
+                        class="mt-1 block w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div> -->
+
+                <!-- Mês início -->
+                <div class="col-span-1">
+                    <label for="mesInicio" class="block text-sm font-medium text-gray-700">Mês início</label>
+                    <select id="mesInicio" name="mesInicio"
+                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" disabled selected>-- escolha --</option>
+                    </select>
+                </div>
+
+                <!-- Mês fim -->
+                <div class="col-span-1">
+                    <label for="mesFim" class="block text-sm font-medium text-gray-700">Mês fim</label>
+                    <select id="mesFim" name="mesFim"
+                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="" disabled selected>-- escolha --</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Botão de envio -->
+            <div class="md:col-span-4 flex justify-end mt-2 mb-2">             
+                <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition">Gerar Relatório</button>
+            </div>
+        </form>
+
+        <!-- Mensagem de erro -->
+        <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <p th:text="${error}"></p>
+        </div>
+
+        <!-- Dados do cartão -->
+        <div th:if="${cartaoSelecionado != null}" class="mb-6 p-4 bg-gray-50 border rounded">
+            <p>Cartão: <span th:text="${cartaoSelecionado.nome}"></span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Saldo: <span th:text="${#numbers.formatCurrency(cartaoSelecionado.saldo)}"></span></p>
+            <p>Fechamento: <span th:text="${cartaoSelecionado.diaFechamento}"></span></p>
+            <p>Vencimento: <span th:text="${cartaoSelecionado.diaVencimento}"></span></p>
+        </div> 
+        <!--  -->
+        <!-- <div th:if="${lancamentoCartao != null}">
+            <p>Cartão ID: <span th:text="${lancamentoCartao.id}"></span></p>
+            <p>Descrição: <span th:text="${lancamentoCartao.descricao}"></span></p>
+        </div> -->
+
+        <!-- Mensagem quando não há faturas -->
+        <div th:if="${faturas != null and #lists.isEmpty(faturas)}" class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">
+            Nenhuma fatura encontrada para este cartão.
+        </div>
+
+        <!-- Tabela de faturas -->
+        <table th:if="${faturas != null and !#lists.isEmpty(faturas)}" class="min-w-full border-collapse border border-gray-300 shadow-sm rounded-lg overflow-hidden">
+            <thead class="bg-indigo-600 text-white">
+                <tr>
+                    <th class="px-4 py-2 text-left">Ano/Mês</th>
+                    <th class="px-4 py-2 text-left">Valor Total</th>
+                    <th class="px-4 py-2 text-left">Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="f : ${faturas}" class="odd:bg-white even:bg-gray-50">
+                    <td class="px-4 py-2" th:text="${f.mesAno}"></td>
+                    <td class="px-4 py-2 font-semibold text-green-600" th:text="${#numbers.formatCurrency(f.valorTotal)}"></td>
+                    <td>
+                        <!-- <button onclick="pagarFatura('${fatura.mesAno}')"> -->
+                        <span th:if="${f.paga}" class="text-gray-500 font-semibold">Fatura Paga</span>
+                        <button th:if="${!f.paga}"
+                                th:onclick="'abrirModalPagamento(' + ${cartaoId} + ',' + ${f.mesAno.getYear()} + ',' + ${f.mesAno.getMonthValue()} + ',' + ${f.valorTotal} + ')'"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1 px-3 rounded shadow-md transition">
+                        Pagar Fatura
+                        </button>
+    
+                        <!-- <button th:if="${!f.paga}"
+                                th:onclick="'pagarFatura(' + ${cartaoId} + ',' + ${f.mesAno.getYear()} + ',' + ${f.mesAno.getMonthValue()} + ', this)'"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1 px-3 rounded shadow-md transition duration-200 ease-in-out">
+                            Pagar Fatura
+                        </button> -->
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Gráfico de faturas -->
+        <div th:if="${faturas != null and !#lists.isEmpty(faturas)}" class="mt-8">
+            <h3 class="text-xl font-semibold mb-4 text-indigo-600">Gráfico de Faturas</h3>
+            <canvas id="faturasChart" class="w-full h-64"></canvas>
+        </div>
+        <!-- Botão clicável que direciona para o relatório novamente -->
+        <!-- <a th:href="@{/lancamentos/relatorioFaturas(cartaoId=${lancamentoCartao.id})}" class="btn btn-primary"> --> 
+        <!-- <a th:href="@{/lancamentos/relatorioFaturas(cartaoId=${1})}" class="btn btn-primary">
+            Atualizar Relatório
+        </a> -->
+
+        <!-- Modal de Pagamento -->
+        <div id="modalPagamento" class="fixed inset-0 bg-gray-800 bg-opacity-50 hidden flex items-center justify-center">
+            <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                <h2 class="text-xl font-bold text-indigo-600 mb-4">Pagamento da Fatura</h2>
+                
+                <!-- Valor da fatura -->
+                <p class="mb-4">Valor da Fatura: <span id="valorFatura" class="font-semibold text-green-600"></span></p>
+                
+                <!-- Select de contas -->
+                <label for="contaOrigemSelect" class="block text-sm font-medium text-gray-700 mb-2">Selecione a conta de origem:</label>
+                <select id="contaOrigemSelect" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="" disabled selected>-- escolha --</option>
+                <!-- Thymeleaf irá popular -->
+                <option th:each="c : ${contas}" th:value="${c.id}" th:text="${c.nome}"></option>
+                </select>
+
+                <!-- Botões -->
+                <div class="flex justify-end mt-6 space-x-3">
+                <button onclick="fecharModal()" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancelar</button>
+                <button onclick="confirmarPagamento()" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Confirmar</button>
+                </div>
+            </div>
+        </div>
+
+
+	</section>
+
+    <th:block layout:fragment="javascript-extra">
+        <!-- Import Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            document.getElementById("cartaoId").addEventListener("change", function() {
+                const cartaoId = this.value;
+                const anoSelect = document.getElementById("ano");
+
+                // Limpa opções anteriores
+                anoSelect.innerHTML = '<option value="" disabled selected>-- escolha --</option>';
+
+                if (cartaoId) {
+                    fetch(`/lancamentos/anosDisponiveis?cartaoId=${cartaoId}`)
+                        .then(response => response.json())
+                        .then(anos => {
+                            anos.forEach(ano => {
+                                const option = document.createElement("option");
+                                option.value = ano;
+                                option.textContent = ano;
+                                anoSelect.appendChild(option);
+                            });
+                        })
+                        .catch(error => console.error("Erro ao carregar anos:", error));
+                }
+            });
+
+            document.getElementById("ano").addEventListener("change", function() {
+                const cartaoId = document.getElementById("cartaoId").value;
+                const ano = this.value;
+                const mesInicioSelect = document.getElementById("mesInicio");
+                const mesFimSelect = document.getElementById("mesFim");
+
+                // Limpa opções anteriores
+                mesInicioSelect.innerHTML = '<option value="" disabled selected>-- escolha --</option>';
+                mesFimSelect.innerHTML = '<option value="" disabled selected>-- escolha --</option>';
+
+                if (cartaoId && ano) {
+                    fetch(`/lancamentos/mesesDisponiveis?cartaoId=${cartaoId}&ano=${ano}`)
+                        .then(response => response.json())
+                        .then(meses => {
+                            const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+                                                "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+                            meses.forEach(m => {
+                                const optInicio = document.createElement("option");
+                                optInicio.value = m;
+                                optInicio.textContent = nomesMeses[m-1];
+                                mesInicioSelect.appendChild(optInicio);
+
+                                const optFim = document.createElement("option");
+                                optFim.value = m;
+                                optFim.textContent = nomesMeses[m-1];
+                                mesFimSelect.appendChild(optFim);
+                            });
+                        })
+                        .catch(error => console.error("Erro ao carregar meses:", error));
+                }
+            });
+
+            // 🔹 Restringe meses fim conforme mês início
+            document.getElementById("mesInicio").addEventListener("change", function() {
+                const mesInicio = parseInt(this.value);
+                const mesFimSelect = document.getElementById("mesFim");
+
+                Array.from(mesFimSelect.options).forEach(opt => {
+                    if (opt.value && parseInt(opt.value) < mesInicio) {
+                        opt.disabled = true;
+                    } else {
+                        opt.disabled = false;
+                    }
+                });
+
+                // Se o mês fim atual for menor que o início, reseta
+                if (mesFimSelect.value && parseInt(mesFimSelect.value) < mesInicio) {
+                    mesFimSelect.value = "";
+                }
+            });
+
+
+
+            let cartaoIdGlobal, anoGlobal, mesGlobal;
+
+            function abrirModalPagamento(cartaoId, ano, mes, valor) {
+                cartaoIdGlobal = cartaoId;
+                anoGlobal = ano;
+                mesGlobal = mes;
+
+                document.getElementById("valorFatura").innerText = "R$ " + valor;
+                document.getElementById("modalPagamento").classList.remove("hidden");
+            }
+
+            function fecharModal() {
+                document.getElementById("modalPagamento").classList.add("hidden");
+            }
+
+            function confirmarPagamento() {
+                const contaOrigemId = document.getElementById("contaOrigemSelect").value;
+                if (!contaOrigemId) {
+                    alert("Selecione uma conta de origem!");
+                    return;
+                }
+
+                fetch(`/lancamentos/cartao/pagarFatura?cartaoId=${cartaoIdGlobal}&ano=${anoGlobal}&mes=${mesGlobal}&contaOrigemId=${contaOrigemId}`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.ok) {
+                    // alert("Fatura paga com sucesso!");
+                    fecharModal();
+                    location.reload();
+                    } else {
+                    alert("Erro ao pagar fatura.");
+                    }
+                })
+                .catch(error => console.error("Erro na requisição:", error));
+            }
+
+
+            function pagarFatura(cartaoId, ano, mes, button) {
+                fetch(`/lancamentos/cartao/pagarFatura?cartaoId=${cartaoId}&ano=${ano}&mes=${mes}`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Substitui o botão pelo label
+                        button.outerHTML = "<span class='text-gray-500 font-semibold'>Fatura Paga</span>";
+                    } else {
+                        alert("Erro ao pagar fatura.");
+                    }
+                })
+                .catch(error => console.error("Erro na requisição:", error));
+            }
+
+
+        </script>
+
+
+        <script th:inline="javascript">
+            // 1. Recebendo uma String simples
+            var labels = /*[[${labels}]]*/ 'Valor padrão caso o Thymeleaf não processe';
+            var valores = /*[[${valores}]]*/ 'Valor padrão caso o Thymeleaf não processe';
+            //console.log(labelsJS); // Saída: Olá do Controller!
+            //console.log(valoresJS); // Saída: Olá do Controller!
+
+            const canvas = document.getElementById('faturasChart');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Valor Total (R$)',
+                            data: valores,
+                            backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                            borderColor: 'rgba(79, 70, 229, 1)',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return 'R$ ' + context.formattedValue.replace('.', ',');
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'R$ ' + value.toLocaleString('pt-BR');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        </script>
+    </th:block>
+
+</body>
+</html>

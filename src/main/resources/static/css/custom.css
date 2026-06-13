@@ -1,0 +1,14 @@
+/* Calendário menor */
+/* Compacto */
+.flatpickr-calendar.compact {
+  font-size: 0.75rem;
+  transform: scale(0.75);
+  transform-origin: top left;
+}
+
+/* Calendário maior */
+.flatpickr-calendar.large {
+  font-size: 1.2rem;
+  transform: scale(1.2);
+  transform-origin: top left;
+}

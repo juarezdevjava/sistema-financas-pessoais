@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:th="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layout}">
+<head>
+    <title>Contas</title>
+    <!-- Biblioteca Inputmask via jsDelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/inputmask@5.0.8/dist/inputmask.min.js"></script>
+    <!-- Biblioteca Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+    <!-- CSS Local -->
+    <link rel="stylesheet" type="text/css" th:href="@{/css/custom.css}" />
+</head>
+<body >
+
+    <section layout:fragment="content"
+        x-data="{ openModal: false, 
+            openView: false, 
+            openEdit: false, 
+            openDelete: false,
+        selectedLancamento: { id: '', 
+            descricao: '', 
+            valor: '', 
+            dataLancamento: '', 
+            observacao: '', 
+            tipo: '', 
+            parcelaAtual: '',
+            pago: false },
+        dataVencimento: '', 
+        quantidadeParcela: '', 
+        valorParcela: '', 
+        pago: '',
+        tipoInvestimento: '',
+        activeTab: 'cartao' 
+        }"
+        x-init="openModal = ($el.dataset.openmodal === 'true');
+        activeTab = $el.dataset.activetab || 'cartao'"
+        th:attr="data-openmodal=${openModal}, data-activetab=${activeTab}">
+
+        <main>
+            <!-- Botão Novo Lançamento -->
+            <div class="flex justify-end mb-4">
+                <button @click="openModal = true"
+                    class="px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700">
+                    Novo Lançamento
+                </button>
+            </div>
+
+            <!-- <p>Valor atual de size: <span th:text="${size}"></span></p> -->  <!-- Esta linha foi colocada para Teste -->
+            <!-- Formulário de filtro da tabela de lançamentos -->
+            <form method="get" action="/lancamentos" class="mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <!-- Data Início -->
+                    <div class="md:col-span-1">
+                        <label for="dataInicio" class="block text-sm font-medium text-gray-700">Data Início</label>
+                        <div class="relative mt-1">
+                            <input type="text" id="dataInicio" name="dataInicio"
+                                class="mt-1 block w-full rounded-md px-3 py-2 border-gray-300 shadow-sm 
+                                    focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm pl-10">
+
+                            <!-- Ícone calendário -->
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" 
+                                    class="h-5 w-5 text-gray-400" 
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 
+                                            00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Fim -->
+                    <div class="md:col-span-1">
+                        <label for="dataFim" class="block text-sm font-medium text-gray-700">Data Fim</label>
+                        <div class="relative mt-1">
+                            <input type="text" id="dataFim" name="dataFim"
+                                class="mt-1 block w-full rounded-md px-3 py-2 border-gray-300 shadow-sm 
+                                    focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm pl-10">
+                            
+                            <!-- Ícone calendário -->
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" 
+                                    class="h-5 w-5 text-gray-400" 
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 
+                                            00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Texto -->
+                    <div class="md:col-span-2">
+                        <label for="texto" class="block text-sm font-medium text-gray-700">Buscar</label>
+                        <div class="relative mt-1">
+                            <input type="text" id="texto" name="texto" placeholder="       Descrição, categoria, conta..."
+                                class="mt-1 block w-full rounded-md px-3 py-2 border-gray-300 shadow-sm 
+                                    focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm pl-8">
+                            
+                            <!-- Ícone lupa -->
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" 
+                                    class="h-5 w-5 text-gray-400" 
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-end space-x-2">
+                        <!-- Botão -->
+                        <button type="submit"
+                            class="w-[50%] inline-flex justify-center rounded-md border border-transparent 
+                                    bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm 
+                                    hover:bg-indigo-700 focus:outline-none focus:ring-2 
+                                    focus:ring-indigo-500 focus:ring-offset-2">
+                            Filtrar
+                        </button>
+
+                        <!-- Botão Resetar -->
+                        <a href="/lancamentos"
+                        class="inline-flex justify-center rounded-md border border-gray-300 
+                                bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm 
+                                hover:bg-gray-100 focus:outline-none focus:ring-2 
+                                focus:ring-indigo-500 focus:ring-offset-2">
+                            Resetar
+                        </a> 
+                    </div>
+                </div>
+            </form>
+
+            <!-- Tabela de Lançamentos -->
+            <div class="bg-white rounded shadow" th:if="${lancamentos.size() > 0}">
+                <table class="min-w-full text-sm text-left text-gray-700">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="w-[18%]">Descrição</th>
+                            <!-- <th>Tipo</th> -->
+                            <th class="w-[7%] text-left">Valor</th>
+                            <!-- <th>Data</th> -->
+                            <th class="w-[7%]">Categoria</th>
+                            <th class="w-[13%]">Conta</th>
+                            <th class="w-[20%]">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="lancamento : ${lancamentos}" class="border-b">
+                            <td class="px-4 py-2" th:text="${lancamento.descricao}"></td>
+                            <!-- <td th:text="${lancamento.tipoLancamento}"></td> -->
+                            <!-- Valor formatado em moeda brasileira -->
+                            <td class="px-4 py-2 text-left" th:text="${lancamento.valorFormatado}" 
+                                th:classappend="${lancamento.tipoCategoria == 'DESPESA'} ? 'text-red-600 font-bold' : 'text-green-600 font-bold'"></td>
+                            <!-- <td th:text="${lancamento.dataLancamentoFormatado}"></td> -->
+
+                            <td class="px-4 py-2" th:text="${lancamento.categoriaNome}"></td>
+                            <td class="px-4 py-2" th:text="${lancamento.contaNome}"></td>
+
+                            <td class="px-4 py-2 flex space-x-3">
+
+                            <!-- Botão Visualizar -->
+                            <button type="button"
+                                    class="text-gray-600 hover:text-gray-800"
+                                    th:attr="data-id=${lancamento.id},
+                                            data-descricao=${lancamento.descricao},
+                                            data-tipo=${lancamento.tipoLancamento},
+                                            data-valor=${lancamento.valor},
+                                            data-data=${lancamento.dataLancamento},
+                                            data-observacao=${lancamento.observacao},
+                                            data-pago=${lancamento.pago},
+                                            data-parcela-atual=${lancamento.parcelaAtual},
+                                            data-categoria-nome=${lancamento.categoriaNome},
+                                            data-conta-nome=${lancamento.contaNome}"
+                                    @click="openView = true;
+                                            selectedLancamento = {
+                                                id: $el.dataset.id,
+                                                descricao: $el.dataset.descricao,
+                                                tipo: $el.dataset.tipo,
+                                                valor: $el.dataset.valor,
+                                                data: $el.dataset.data,
+                                                observacao: $el.dataset.observacao,
+                                                pago: $el.dataset.pago === 'true',
+                                                parcelaAtual: $el.dataset.parcelaAtual,
+                                                categoriaNome: $el.dataset.categoriaNome,
+                                                contaNome: $el.dataset.contaNome
+                                            }">
+                                👁️ Visualizar
+                            </button>
+
+                            <!-- Botão Editar -->
+                            <button type="button"
+                                    class="text-blue-600 hover:text-blue-800"
+                                    th:attr="data-id=${lancamento.id},
+                                        data-descricao=${lancamento.descricao},
+                                        data-valor=${lancamento.valor},
+                                        data-valor-formatado=${lancamento.valorFormatado},
+                                        data-data=${lancamento.dataLancamento},
+                                        data-data-formatada=${lancamento.dataLancamentoFormatado},
+                                        data-observacao=${lancamento.observacao},
+                                        data-categoria-id=${lancamento.categoriaId},
+                                        data-conta-id=${lancamento.contaId},
+                                        data-categoria-nome=${lancamento.categoriaNome},
+                                        data-conta-nome=${lancamento.contaNome},
+                                        data-pago=${lancamento.pago},
+                                        data-tipo-investimento=${lancamento.tipoInvestimento},
+                                        data-quantidade-parcela=${lancamento.quantidadeParcela},
+                                        data-parcela-atual=${lancamento.parcelaAtual},
+                                        data-tipo=${lancamento.tipoLancamento}"
+                                    @click="selectedLancamento = {
+                                        id: $el.dataset.id,
+                                        descricao: $el.dataset.descricao,
+                                        valor: $el.dataset.valor,
+                                        valorFormatado: $el.dataset.valorFormatado,
+                                        dataLancamento: $el.dataset.data,
+                                        dataLancamentoFormatado: $el.dataset.dataFormatada,
+                                        observacao: $el.dataset.observacao,
+                                        categoriaId: $el.dataset.categoriaId,
+                                        contaId: $el.dataset.contaId,
+                                        categoriaNome: $el.dataset.categoriaNome,
+                                        contaNome: $el.dataset.contaNome,
+                                        pago: $el.dataset.pago === 'true',
+                                        tipoInvestimento: $el.dataset.tipoInvestimento,
+                                        quantidadeParcela: $el.dataset.quantidadeParcela,
+                                        parcelaAtual: $el.dataset.parcelaAtual,
+                                        tipoLancamento: $el.dataset.tipo
+                                    }; openEdit = true">
+                                ✏️ Editar
+                            </button>
+
+                            <!-- Botão Excluir -->
+                            <button type="button"
+                                    class="text-red-600 hover:text-red-800"
+                                    th:attr="data-id=${lancamento.id},
+                                            data-descricao=${lancamento.descricao}"
+                                    @click="openDelete = true;
+                                        selectedLancamento = {id: $el.dataset.id,
+                                        descricao: $el.dataset.descricao
+                                        }">
+                                🗑️ Excluir
+                            </button>
+
+
+                            </td>
+
+
+                            <!-- <td class="px-4 py-2 flex space-x-3">
+                                <button @click="openView = true; selectedLancamento = {...}" 
+                                    class="text-gray-600">Visualizar</button>
+
+                                <button @click="openEdit = true; selectedLancamento = {...}" 
+                                    class="text-blue-600">Editar</button>
+
+                                <button @click="openDelete = true; selectedLancamento = {...}" 
+                                    class="text-red-600">Excluir</button>
+                            </td> -->
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${lancamentos.size() == 0}">
+                <p class="text-gray-500">Nenhuma lançamento cadastrado.</p>
+            </div>
+
+            <div class="flex justify-center items-center space-x-6 mt-4" >  <!-- th:if="${totalPages > 1}"-->
+                <!-- <p>Size vindo do controller: <span th:text="${size}"></span></p> -->  <!-- Esta linha foi colocada para Teste -->
+                <!-- Select de tamanho -->
+                <div> 
+                    <form th:action="@{/lancamentos}" method="get" class="flex items-center space-x-2">
+                        <label for="size" class="text-sm font-medium">Itens por página:</label>
+                        <select id="size" name="size" onchange="this.form.submit()"
+                                class="border rounded px-2 py-1 text-sm">
+                            <option value="6" th:selected="${size == 6}">6</option>
+                            <option value="10" th:selected="${size == 10}">10</option>
+                            <option value="16" th:selected="${size == 16}">16</option>
+                            <option value="20" th:selected="${size == 20}">20</option>
+                            <!-- <option th:value="6" th:selected="${size == 6}">6</option>
+                            <option th:value="10" th:selected="${size == 10}">10</option>
+                            <option th:value="16" th:selected="${size == 16}">16</option>
+                            <option th:value="20" th:selected="${size == 20}">20</option> -->
+                        </select>
+
+                        <!-- mantém a página atual -->
+                        <input type="hidden" name="page" th:value="${currentPage}">
+
+                        <!-- mantém os filtros -->
+                        <input type="hidden" name="dataInicio" th:value="${param.dataInicio}">
+                        <input type="hidden" name="dataFim" th:value="${param.dataFim}">
+                        <input type="hidden" name="texto" th:value="${param.texto}">
+                    </form>
+                </div>
+
+                <!-- Paginação -->
+                <div class="flex space-x-2 justify-center items-center" >
+
+
+                    <!-- Botão Anterior -->
+                    <a th:if="${currentPage > 0}"
+                        th:href="@{/lancamentos(page=${currentPage-1}, size=${size}, 
+                                                dataInicio=${param.dataInicio}, 
+                                                dataFim=${param.dataFim}, 
+                                                texto=${param.texto})}"
+                        class="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300">
+                        &laquo; Anterior
+                    </a>
+
+                    <!-- Números de Página -->
+                    <a th:each="pageNum : ${pageNumbers}"
+                        th:href="@{/lancamentos(page=${pageNum}, size=${size}, 
+                                                dataInicio=${param.dataInicio}, 
+                                                dataFim=${param.dataFim}, 
+                                                texto=${param.texto})}"
+                        th:text="${pageNum+1}"
+                        th:classappend="${pageNum == currentPage} ? 'px-3 py-1 rounded-md bg-indigo-600 text-white' : 'px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300'">
+                    </a>
+
+                    <!-- Botão Próxima -->
+                    <a th:if="${currentPage < totalPages-1}"
+                        th:href="@{/lancamentos(page=${currentPage+1}, size=${size}, 
+                                                dataInicio=${param.dataInicio}, 
+                                                dataFim=${param.dataFim}, 
+                                                texto=${param.texto})}"
+                        class="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300">
+                        Próxima &raquo;
+                    </a>
+                    
+                    
+                    <!-- <a th:if="${!lancamentoPage.first}"
+                    th:href="@{/lancamentos(page=${currentPage - 1}, size=${size})}"
+                    class="px-3 py-1 bg-gray-200 rounded">Anterior</a>
+
+                    <span th:each="p : ${pageNumbers}">
+                        <a th:href="@{/lancamentos(page=${p}, size=${size})}"
+                        th:text="${p + 1}"
+                        th:classappend="${p == currentPage} ? ' bg-blue-500 text-white' : ' bg-gray-200'"
+                        class="px-3 py-1 rounded"></a>
+                    </span>
+
+                    <a th:if="${!lancamentoPage.last}"
+                    th:href="@{/lancamentos(page=${currentPage + 1}, size=${size})}"
+                    class="px-3 py-1 bg-gray-200 rounded">Próximo</a> -->
+
+                </div>
+                
+            </div>
+
+            <!-- Contador -->
+            <div class="text-sm text-gray-600 mt-2">
+                <span th:text="'Exibindo registros ' + ${startElement} + ' até ' +
+                            ${endElement} + ' de um total de ' + ${totalElements}"></span>
+            </div>
+
+        </main>
+
+        <!-- Modal de Cadastro de Lançamento -->
+        <div x-show="openModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-lg w-[450px] p-4">
+                <h2 class="text-lg font-semibold mb-3">Novo Lançamento</h2>
+
+                <!-- Tabs -->
+                <div class="flex border-b mb-3 text-sm">
+                <button @click="activeTab = 'cartao'" :class="activeTab === 'cartao' ? 'border-b-2 border-blue-600' : ''" class="px-3 py-1">Cartão</button>
+                <button @click="activeTab = 'corrente'" :class="activeTab === 'corrente' ? 'border-b-2 border-blue-600' : ''" class="px-3 py-1">Conta Corrente</button>
+                <button @click="activeTab = 'investimento'" :class="activeTab === 'investimento' ? 'border-b-2 border-blue-600' : ''" class="px-3 py-1">Investimento</button>
+                </div>
+
+                <!-- Form Cartão -->
+                <form th:action="@{/lancamentos/saveCartao}" 
+                    method="post" th:object="${lancamentoCartao}" 
+                    x-show="activeTab === 'cartao'" class="space-y-2 text-sm">
+
+                    <input type="hidden" name="tipoLancamento" value="CARTAO">
+                    <!-- <input type="hidden" name="dataVencimento" value=""> -->
+
+                    <div class="mb-2">
+                        <input type="text" th:field="*{descricao}" 
+                            placeholder="Descrição" class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <!-- <input type="number" th:field="*{valor}" placeholder="Valor" class="w-full border rounded px-2 py-1 mb-2"> -->
+                        <!-- <input type="number" th:field="*{valor}" step="0.01" class="w-full border rounded px-2 py-1"> -->
+                        <!-- <input type="text" id="valor" th:field="*{valor}"
+                            placeholder="Valor"
+                            class="w-full border rounded px-2 py-1">  -->
+                        <input id="valor" 
+                            type="text" th:field="*{valor}" 
+                            class="w-full border rounded px-2 py-1" 
+                            placeholder="0,00">
+                        <!-- <input type="number" step="0.01" x-model="selectedLancamento.valor" class="form-input" /> -->
+
+
+                    </div>
+
+                    <div class="mb-2">
+                        <input type="text" id="dataLancamento"
+                            th:field="*{dataLancamento}" 
+                            placeholder="Data Lançamento"
+                            class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <!-- <label>Observação</label> -->
+                        <textarea name="observacao" th:field="*{observacao}"
+                                placeholder="Observação"
+                                class="w-full border rounded px-3 py-2"></textarea>
+                    </div>
+
+                    <!-- Categoria e Conta lado a lado -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <select th:field="*{categoria}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Categoria</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+                        <select th:field="*{conta}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Conta</option>
+                            <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Específicos Cartão -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <!-- <input type="date" th:field="*{dataVencimento}" placeholder="Data Vencimento" class="w-full border rounded px-2 py-1 mb-2"> -->
+                        <input type="number" th:field="*{quantidadeParcela}" placeholder="Qtd Parcelas" class="w-full border rounded px-2 py-1 mb-2">
+                        <!-- <input type="checkbox" th:field="*{pago}" > Pago -->
+                    </div>
+                    <div class="mb-2">
+                        <input type="checkbox" th:field="*{pago}"> Pago
+                    </div>
+                    <!-- <div class="mb-2">
+                        <input type="number" th:field="*{valorParcela}" placeholder="Valor Parcela" class="w-full border rounded px-2 py-1 mb-2">
+                    </div> -->
+
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+                </form>
+
+                <!-- Form Conta Corrente -->
+                <form th:action="@{/lancamentos/saveCorrente}" 
+                    method="post" th:object="${lancamentoContaCorrente}" 
+                    x-show="activeTab === 'corrente'" class="space-y-2 text-sm">
+
+                    <input type="hidden" name="tipoLancamento" value="CONTA_CORRENTE">
+                    <!-- <input type="hidden" name="dataVencimento" value=""> -->
+
+                    <!-- Campos comuns iguais ao Cartão -->
+                    <div class="mb-2">
+                        <input type="text" th:field="*{descricao}" 
+                            placeholder="Descrição" class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <input type="text" id="valor" th:field="*{valor}" 
+                            placeholder="0,00" class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <input type="text" id="dataLancamento" 
+                            placeholder="Data Lançamento" th:field="*{dataLancamento}" 
+                            class="w-full border rounded px-2 py-1 mb-2">
+                    </div> 
+
+                    <!-- Select Categoria e Conta iguais -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <select th:field="*{categoria}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Categoria</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+                        <select th:field="*{conta}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Conta</option>
+                            <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}"></option>
+                        </select>
+                    </div> 
+
+                    <!-- Específicos Conta Corrente -->
+                    <!-- <div class="mb-2">
+                        <input type="date" th:field="*{dataVencimento}" placeholder="Data Vencimento" class="w-full border rounded px-3 py-2 mb-2">
+                    </div> -->
+                    <div class="mb-2">
+                        <input type="checkbox" th:field="*{pago}"> Pago
+                    </div>
+
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+                </form>
+
+                <!-- Form Investimento -->
+                <form th:action="@{/lancamentos/saveInvestimento}" 
+                    method="post" th:object="${lancamentoInvestimento}" 
+                    x-show="activeTab === 'investimento'" class="space-y-2 text-sm">
+
+                    <input type="hidden" name="tipoLancamento" value="INVESTIMENTO">
+
+                    <!-- Campos comuns iguais -->
+                    <div class="mb-2">
+                        <input type="text" th:field="*{descricao}" 
+                            placeholder="Descrição" class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <input type="text" id="valor" th:field="*{valor}" 
+                            placeholder="0,00" class="w-full border rounded px-2 py-1 mb-2">
+                    </div>
+
+                    <div class="mb-2">
+                        <input type="text" id="dataLancamento" 
+                            placeholder="Data Lançamento" th:field="*{dataLancamento}" 
+                            class="w-full border rounded px-2 py-1 mb-2">
+                    </div> 
+    
+                    <!-- Select Categoria e Conta iguais -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <select th:field="*{categoria}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Categoria</option>
+                            <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                        </select>
+
+                        <select th:field="*{conta}" class="border rounded px-2 py-1">
+                            <option value="" disabled selected>Escolha uma Conta</option>
+                            <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}"></option>
+                        </select>
+                    </div>  
+
+                    <!-- Select TipoInvestimento -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <select th:field="*{tipoInvestimento}" class="w-full border rounded px-2 py-1">
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Select TipoInvestimento 
+                    <div class="mb-2">
+                        <select th:field="*{tipoInvestimento}" class="w-full border rounded px-3 py-2">
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div> -->
+
+                    <button type="submit" class="px-3 py-1 bg-blue-600 text-white rounded text-sm">Salvar</button>
+                </form>
+
+                <!-- Botão fechar -->
+                <div class="flex justify-end mt-3">
+                <button @click="openModal = false" class="px-3 py-1 bg-gray-300 rounded hover:bg-gray-400 text-sm">Cancelar</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Modal Editar Lançamento -->
+        <div x-show="openEdit" 
+            x-effect="if (openEdit && selectedLancamento.dataLancamento) {
+                document.querySelector('#dataLancamento')._flatpickr.setDate(selectedLancamento.dataLancamentoFormatado);
+            }"
+            class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 w-[450px]">
+            <h2 class="text-xl font-bold mb-4">Editar Lançamento</h2>
+
+            <form :action="'/lancamentos/update'" method="post" >
+                <input type="hidden" name="id" x-model="selectedLancamento.id">
+                <input type="hidden" name="tipoLancamento" :value="selectedLancamento.tipoLancamento ? selectedLancamento.tipoLancamento.trim().toUpperCase() : ''">
+                <input type="hidden" name="parcelaAtual" :value="selectedLancamento.parcelaAtual">
+                <!-- <input type="hidden" name="tipoLancamento" x-model="selectedLancamento.tipoLancamento"> -->
+                <!-- <input type="hidden" name="dataVencimento" value=""> -->
+
+                <!-- Campos comuns -->
+                <!-- Descrição --> 
+                <div class="mb-2">
+                    <label>Descrição</label>
+                    <input type="text" name="descricao" 
+                        x-model="selectedLancamento.descricao"
+                        class="w-full border rounded px-3 py-2">
+                </div>
+
+                <!-- Valor com máscara -->
+                <div class="mb-2">
+                    <label>Valor</label>
+                    <!-- <input type="text" step="0.01" id="valor"
+                        name="valor" x-model="selectedLancamento.valor"
+                        class="w-full border rounded px-3 py-2"> -->
+                    <input type="text" id="valor" 
+                        name="valor"
+                        x-model="selectedLancamento.valorFormatado" 
+                        class="w-full border rounded px-3 py-2" />
+
+                </div>
+
+                <!-- Data Lançamento com flatpickr -->
+                <div class="mb-2">
+
+                    <!-- <input type="text" id="dataLancamento"
+                        name="dataLancamento"
+                        x-model="selectedLancamento.dataLancamento"
+                        class="w-full border rounded px-3 py-2"> -->
+
+                    <!-- Data Lançamento com flatpickr -->
+                    <label class="block mb-2">Data Lançamento</label>
+                    <input type="text" id="dataLancamento" 
+                        name="dataLancamento"
+                        x-model="selectedLancamento.dataLancamentoFormatado" 
+                        class="w-full border rounded px-3 py-2" />
+
+                </div>
+
+                <!-- Observação -->
+                <div class="mb-2">
+                    <label>Observação</label>
+                    <textarea name="observacao" x-model="selectedLancamento.observacao"
+                            class="w-full border rounded px-3 py-2"></textarea>
+                </div>
+
+                <!-- Categoria e Conta -->
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <!-- Categoria -->
+                    <select name="categoriaId" x-model="selectedLancamento.categoriaId" class="border rounded px-2 py-1">
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}"></option>
+                    </select>
+                    <!-- Conta -->
+                    <select name="contaId" x-model="selectedLancamento.contaId" class="border rounded px-2 py-1">
+                        <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}"></option>
+                    </select>
+                </div>
+
+                <!-- Específicos Cartão -->
+                <template x-if="selectedLancamento.tipoLancamento 
+                    && selectedLancamento.tipoLancamento.toUpperCase() === 'CARTAO'">
+
+                    <div>
+                    <!-- <div class="mb-2">
+                        <label>Data Vencimento</label>
+                        <input type="date" name="dataVencimento" x-model="selectedLancamento.dataVencimento"
+                            class="w-full border rounded px-3 py-2">
+                    </div> -->
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <input type="number" name="quantidadeParcela" x-model="selectedLancamento.quantidadeParcela"
+                            placeholder="Qtd Parcelas" class="border rounded px-2 py-1" disabled="disabled">
+                        <input type="text" name="parcelaAtual" x-model="selectedLancamento.parcelaAtual"
+                            placeholder="Parcela Atual" class="border rounded px-2 py-1" disabled="disabled">
+                    </div>
+                    <div class="mb-2">
+                        <input type="checkbox" name="pago" x-model="selectedLancamento.pago"> Pago
+                    </div>
+                    </div>
+                </template>
+
+                <!-- Específicos Conta Corrente -->
+                <template x-if="selectedLancamento.tipoLancamento 
+                    && selectedLancamento.tipoLancamento.toUpperCase() === 'CONTA_CORRENTE'">
+
+                    <div>
+                        <div class="mb-2">
+                            <input type="checkbox" name="pago" x-model="selectedLancamento.pago"> Pago
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Específicos Investimento -->
+                <template x-if="selectedLancamento.tipoLancamento 
+                    && selectedLancamento.tipoLancamento.toUpperCase() === 'INVESTIMENTO'">
+
+                    <div>
+                    <div class="mb-2">
+                        <label>Tipo Investimento</label>
+                        <select name="tipoInvestimento" x-model="selectedLancamento.tipoInvestimento"
+                                class="w-full border rounded px-2 py-1">
+                        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    </div>
+                </template>
+
+                <!-- Botões -->
+                <div class="mt-4 flex justify-end space-x-2">
+                    <button type="button" 
+                        @click="openEdit = false;
+                        document.querySelector('#dataLancamento')._flatpickr.clear()" 
+                        class="px-4 py-2 bg-gray-300 rounded">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Salvar</button>
+                </div>
+            </form>
+        </div>
+        </div>
+        
+
+
+        <!-- Modal Visualizar -->
+        <div x-show="openView" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+            <div class="bg-white rounded-lg shadow-lg w-96 p-6">
+                <h2 class="text-xl font-semibold mb-4">Detalhes do Lançamento</h2>
+
+                <div class="space-y-2">
+                    <p><strong>Descrição:</strong> <span x-text="selectedLancamento.descricao"></span></p>
+                    <p><strong>Tipo:</strong> <span x-text="selectedLancamento.tipo"></span></p>
+                    <!-- Valor formatado -->
+                    <p><strong>Valor:</strong> 
+                        <span x-text="new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(selectedLancamento.valor)"></span>
+                    </p>
+                    <!-- Data formatada -->
+                    <p><strong>Data:</strong> 
+                        <!-- <span x-text="new Date(selectedLancamento.data).toLocaleDateString('pt-BR')"></span> -->
+                        <span x-text="new Date(selectedLancamento.data + 'T00:00:00').toLocaleDateString('pt-BR')"></span> 
+                    </p>
+                    <p><strong>Categoria:</strong> <span x-text="selectedLancamento.categoriaNome"></span></p>
+                    <p><strong>Conta:</strong> <span x-text="selectedLancamento.contaNome"></span></p>
+                    <p><strong>Observação:</strong> <span x-text="selectedLancamento.observacao"></span></p>
+                    <p><strong>Pago:</strong> <span x-text="selectedLancamento.pago === true ? 'Já foi pago ✅' : 'Não foi pago ❌'"></span></p>
+                    <p><strong>Parcela Atual:</strong> <span x-text="selectedLancamento.parcelaAtual"></span></p>
+                </div>
+                <!-- </div> -->
+
+                <div class="mt-6 flex justify-end space-x-2">
+                <button @click="openView = false"
+                        class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                    Fechar
+                </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Modal Excluir Conta -->
+        <div x-show="openDelete" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="bg-white rounded-lg p-6 w-96">
+            <h2 class="text-xl font-bold mb-4">Excluir Lançamento</h2>
+            <p>
+            Tem certeza que deseja excluir o lançamento 
+            <strong x-text="selectedLancamento.descricao"></strong>?
+            </p>
+
+            <form :action="'/lancamentos/excluir/' + selectedLancamento.id" method="post">
+            <div class="mt-4 flex justify-end space-x-2">
+                <button type="button" @click="openDelete = false" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">
+                Cancelar
+                </button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded">
+                Excluir
+                </button>
+            </div>
+            </form>
+        </div>
+        </div>
+
+
+        <th:block layout:fragment="javascript-extra">
+            <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", function() {
+
+                    // Aqui criamos a instância e guardamos em 'fp'
+                    const fp = flatpickr("#dataLancamento", {
+                        dateFormat: "Y-m-d",     // formato ISO para backend
+                        altFormat: "d/m/Y",      // formato exibido ao usuário
+                        allowInput: true,
+                        locale: "pt",
+                        onReady: function(selectedDates, dateStr, instance) {
+                            // Adiciona a classe compact ao calendário
+                            instance.calendarContainer.classList.add("compact");
+                        }
+                    });
+
+                    // Configuração padrão para datas
+                    const dataInicio = flatpickr("#dataInicio", {
+                        dateFormat: "Y-m-d",   // formato ISO para backend
+                        altFormat: "d/m/Y",    // formato exibido ao usuário
+                        altInput: true,
+                        locale: "pt",
+                        onChange: function(selectedDates) {
+                        if (selectedDates.length > 0) {
+                            // Define o mínimo da dataFim como a dataInicio escolhida
+                            dataFim.set("minDate", selectedDates[0]);
+                        }
+                        }
+                    });
+
+                    const dataFim = flatpickr("#dataFim", {
+                        dateFormat: "Y-m-d",
+                        altFormat: "d/m/Y",
+                        altInput: true,
+                        locale: "pt",
+                        onChange: function(selectedDates) {
+                            if (selectedDates.length > 0) {
+                                // Define o máximo da dataInicio como a dataFim escolhida
+                                dataInicio.set("maxDate", selectedDates[0]);
+                            }
+                        }
+                    });
+                    
+                    // Máscara para valor em formato brasileiro
+                    Inputmask({
+                        alias: "currency",
+                        radixPoint: ",",
+                        groupSeparator: ".",
+                        digits: 2,
+                        prefix: "R$ ",
+                        autoUnmask: true,
+                        digitsOptional: false,
+                        autoGroup: true,
+                        rightAlign: false,
+                        removeMaskOnSubmit: true  // envia o valor limpo para o backend
+                    }).mask("#valor");
+
+                    // Atualiza flatpickr quando abrir modal
+                    document.addEventListener("alpine:init", () => {
+                        Alpine.effect(() => {
+                            if (openEdit && selectedLancamento.dataLancamento) {
+                                fp.setDate(selectedLancamento.dataLancamento);
+                            }
+                        });
+                    });
+
+                    // Alternativamente, selecionando pelo índice da opção
+                    // document.querySelector("select").options[3].selected = true;
+
+                });
+            </script>
+
+        </th:block>
+
+</body>
+</html>

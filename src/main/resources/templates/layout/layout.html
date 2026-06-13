@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml" 
+	xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Layout</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Local CSS -->	
+    <link rel="stylesheet" th:href="@{/css/output.css}"> 
+    <!-- <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"> -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script> 
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="font-sans bg-gray-100">
+    <!-- <div x-data="{ openView: false, selectedCategoria: {nome:'', tipo:'', descricao:''} }">
+ -->
+    <div class="flex">
+
+        <!-- Overlay (mobile) -->
+        <div id="overlay" 
+            class="fixed inset-0 bg-black bg-opacity-50 hidden opacity-0 transition-opacity duration-500 ease-in-out z-40">
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" 
+            class="bg-gray-800 text-white max-w-[96px] h-screen flex flex-col">
+            
+            <!-- Logo + botão -->
+            <div class="flex justify-between items-center p-4 border-b border-gray-600">
+                <div class="sidebar-logo opacity-100 transition-opacity duration-500 ease-in-out">
+                    <a href="#" class="font-semibold text-lg mr-3">CodzSword</a>
+                </div>
+                <button class="toggle-btn w-8 h-8 flex items-center justify-center rounded bg-gray-700 text-white">
+                    <!-- <i id="icon" class="bx bxs-chevrons-left"></i> -->
+                    <i id="icon" class="fa fa-angle-double-left" ></i> 
+                </button>
+            </div>
+
+            <!-- Navegação -->
+            <ul class="sidebar-nav flex-1">
+                <!-- Dashboard -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bx-home mr-2 text-xl" title="Dashboard"></i> -->
+                        <i class="fa fa-home mr-2 text-xl" title="Dashboard" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Categorias -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/categorias}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bx-door-open-alt mr-2 text-xl" title="Categorias"></i> -->
+                        <i class="fa fa-tasks mr-2 text-xl" title="Categorias" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Categorias</span>
+                    </a>
+                </li>
+
+                <!-- Contas -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/contas}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bx-bank mr-2 text-xl" title="Contas"></i> -->
+                        <!-- <i class="fa fa-university mr-2 text-xl" title="Contas" aria-hidden="true"></i>  -->
+                        <i class="fa fa-cc mr-2 text-xl" title="Contas" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Contas</span>
+                    </a>
+                </li>
+
+                <!-- Lançamentos -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/lancamentos}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bx-transfer-alt mr-2 text-xl" title="Transações"></i> -->
+                        <i class="fa fa-exchange mr-2 text-xl" title="Transações" aria-hidden="true"></i> 
+                        <!-- <i class="fa fa-table mr-2 text-xl" title="Transações" aria-hidden="true"></i> -->
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Transações</span>
+                    </a>
+                </li>
+
+                <!-- Cartão -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/lancamentos/relatorioFaturas}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bxs-user-account mr-2 text-xl" title="Cartão"></i> -->
+                        <i class="fa fa-credit-card mr-2 text-xl" title="Cartão" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Cartão</span>
+                    </a>
+                </li>
+
+                <!-- Transferências -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a th:href="@{/transferencias}" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bxs-user-account mr-2 text-xl" title="Dívidas"></i> -->
+                        <!-- <i class="fa fa-exclamation-triangle mr-2 text-xl" title="Dívidas" aria-hidden="true"></i>  -->
+                        <i class="fa fa-exchange mr-2 text-xl" title="Transferências" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Tranferências</span>
+                    </a>
+                </li>
+
+                <!-- Metas -->
+                <li class="sidebar-item flex-shrink-0">
+                    <a href="#" class="sidebar-link flex items-center px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bx-arrow-to-top mr-2 text-xl" title="Metas"></i> -->
+                        <i class="fa fa-line-chart mr-2 text-xl" title="Metas" aria-hidden="true"></i> 
+                        <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Metas</span>
+                    </a>
+                </li>
+
+                <!-- Settings -->
+                <li class="sidebar-item relative">
+                    <button class="dropdown-toggle flex items-center w-full px-4 py-2 hover:bg-gray-700">
+                        <!-- <i class="bx bxs-cog text-xl"></i> -->
+                        <i class="fa fa-cog text-xl" aria-hidden="true"></i>
+                        <span class="sidebar-text ml-2">Settings</span>
+                        <!-- <i class="bx bx-chevron-down ml-auto dropdown-icon"></i> -->
+                        <i class="fa fa-caret-down fa-1x ml-auto dropdown-icon" ></i> <!-- style="font-size: 0.75em;"-->
+                    </button>
+                    <ul class="dropdown-menu absolute left-full top-0 ml-2 bg-gray-900 text-white rounded shadow-lg 
+                                max-h-0 overflow-hidden transition-all duration-500 ease-in-out z-50 w-40">
+                        <li><a href="#" class="block px-6 py-2 hover:bg-gray-700">General</a></li>
+                        <li><a href="#" class="block px-6 py-2 hover:bg-gray-700">Advanced</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+
+            <!-- Seção Logout -->
+            <div class="p-4 border-t border-gray-700">
+                <a href="#" class="flex items-center p-2 hover:bg-gray-700 rounded">
+                    <!-- <i class="bx bx-log-out mr-2 text-xl"></i>  -->
+                    <i class="fa fa-sign-out mr-2 text-xl" aria-hidden="true"></i> 
+                    <span class="sidebar-text opacity-100 transition-opacity duration-500 ease-in-out">Logout</span>
+                </a>
+            </div>
+            
+        </aside>
+
+        
+        <section layout:fragment="content" class="flex-1 bg-gray-100 p-6">
+            <!-- conteúdo principal -->
+        </section>
+
+
+        
+
+        
+    </div>
+
+
+    <script th:src="@{/js/script.js}"></script>
+
+    <!-- JavaScript extra  -->
+    <th:block layout:fragment="javascript-extra">
+    </th:block>
+
+    
+
+    
+</body>
+</html>

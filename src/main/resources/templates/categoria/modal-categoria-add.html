@@ -1,0 +1,66 @@
+<!-- Modal -->
+<div id="modalCategoria" th:fragment="modal-add" class="fixed inset-0 flex items-center justify-center hidden bg-black bg-opacity-50">
+	<div class="bg-white rounded-lg shadow-lg w-96 p-6">
+		<h2 class="text-lg font-semibold mb-4">Nova Categoria</h2>
+		
+		<form th:action="@{/categorias/save}" 
+			method="post"
+			th:object="${categoria}">
+
+			<!-- Campo id escondido -->
+			<input type="hidden" id="id" th:field="*{id}"/> 
+
+			<!-- Tipo Categoria -->
+			<div class="mb-4">
+				<label class="block mb-2 font-medium">Tipo Categoria</label>
+				<div class="flex space-x-4">
+					<label class="flex items-center">
+						<input type="radio" 
+							name="tipo" 
+							th:field="*{tipoCategoria}"
+							th:value="${Despesa}" 
+							class="mr-2">
+						Despesa
+					</label>
+					<label class="flex items-center">
+						<input type="radio" 
+							th:field="*{tipoCategoria}" 
+							name="tipo" 
+							th:value="Receita" 
+							class="mr-2">
+						Receita
+					</label>
+				</div>
+			</div>
+
+			<!-- Nome -->
+			<div class="mb-4">
+				<label class="block mb-2 font-medium">Nome</label>
+				<input type="text" 
+					th:field="*{nome}" 
+					name="nome" 
+					class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300">
+			</div>
+
+			<!-- Descrição -->
+			<div class="mb-4">
+				<label class="block mb-2 font-medium">Descrição</label>
+				<textarea name="descricao" 
+					th:field="*{descricao}" rows="3" 
+					class="w-full border rounded px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"></textarea>
+			</div>
+
+			<!-- Botões -->
+			<div class="flex justify-end space-x-2">
+				<button type="button" 
+						class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+						onclick="document.getElementById('modalCategoria').classList.add('hidden')">
+					Cancelar
+				</button>
+				<button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+					Salvar
+				</button>
+			</div>
+		</form>
+	</div>
+</div>
